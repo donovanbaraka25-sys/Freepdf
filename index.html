@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master the Markets — Free Trading Ebook</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ============================================================
+       GOATCOUNTER ANALYTICS — free, privacy-friendly visitor tracking
+       SETUP:
+         1. Go to goatcounter.com → "Create account" (free)
+         2. Pick a site code, e.g. "mytrading"
+         3. Replace YOUR-GOATCOUNTER-CODE below with that code
+       Once active, view your live stats at:
+         https://YOUR-GOATCOUNTER-CODE.goatcounter.com
+       ============================================================ -->
+  <script data-goatcounter="https://YOUR-GOATCOUNTER-CODE.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "neon-cyan":   "#00e5ff",
+            "neon-green":  "#00e676",
+            "deep-navy":   "#0a0f1e",
+            "card-dark":   "#0d1529",
+            "card-border": "#1e2d4a",
+          },
+          animation: {
+            "float":    "float 3s ease-in-out infinite",
+            "fade-in":  "fadeIn 0.3s ease both",
+            "scale-in": "scaleIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both",
+            "slide-in": "slideIn 0.3s cubic-bezier(0.4,0,0.2,1) both",
+          },
+          keyframes: {
+            float:   { "0%,100%": { transform:"translateY(0px)" }, "50%": { transform:"translateY(-6px)" } },
+            fadeIn:  { from:{ opacity:"0" }, to:{ opacity:"1" } },
+            scaleIn: { from:{ opacity:"0", transform:"scale(0.88)" }, to:{ opacity:"1", transform:"scale(1)" } },
+            slideIn: { from:{ transform:"translateX(-100%)" }, to:{ transform:"translateX(0)" } },
+          },
+          boxShadow: {
+            "neon-cyan":  "0 0 20px rgba(0,229,255,0.35)",
+            "neon-green": "0 0 20px rgba(0,230,118,0.35)",
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body { background-color: #0a0f1e; }
+
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,229,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 60%,  rgba(0,230,118,0.06) 0%, transparent 70%),
+        #0a0f1e;
+    }
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    @keyframes ping-slow {
+      0%   { transform:scale(1);   opacity:0.6; }
+      70%  { transform:scale(1.5); opacity:0; }
+      100% { transform:scale(1.5); opacity:0; }
+    }
+    .whatsapp-ping { animation: ping-slow 2.5s cubic-bezier(0,0,0.2,1) infinite; }
+
+    /* Popup */
+    #popup-overlay { backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #popup-overlay.hidden { display:none; }
+    #popup-card {
+      box-shadow:
+        0 0 0 1px rgba(0,230,118,0.3),
+        0 0 40px rgba(0,230,118,0.15),
+        0 25px 60px rgba(0,0,0,0.6);
+    }
+
+    /* Sidebar drawer */
+    #sidebar { transform:translateX(-100%); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+    #sidebar.open { transform:translateX(0); }
+    #sidebar-overlay { display:none; }
+    #sidebar-overlay.open { display:block; }
+  </style>
+</head>
+
+<!-- ============================================================
+     AFFILIATE LINK (used everywhere via JS function goToAffiliate)
+     CURRENT: https://partner-tracking.deriv.com/click?a=30483&o=1&c=3&link_id=1
+     To update: change AFFILIATE_URL below — ONE place, updates all buttons/links.
+     ============================================================ -->
+<body class="text-slate-100 font-sans antialiased">
+
+<script>
+  /* ── MASTER AFFILIATE LINK ─────────────────────────────────────
+     Change this ONE value to update every CTA on the page.
+     ──────────────────────────────────────────────────────────── */
+  const AFFILIATE_URL = "https://partner-tracking.deriv.com/click?a=30483&o=1&c=3&link_id=1";
+  const WA_URL        = "https://chat.whatsapp.com/IeIDbaQrBtx9Uf6K8utda1?s=cl&p=a&ilr=1";
+
+  function goToAffiliate(e) {
+    if (e) e.preventDefault();
+    window.open(AFFILIATE_URL, "_blank", "noopener,noreferrer");
+  }
+</script>
+
+
+<!-- ============================================================
+     SIDEBAR — "More Books" drawer (top-left menu)
+     All book CTAs use the same affiliate link, masked with
+     different book titles and display text.
+     ============================================================ -->
+
+<!-- Backdrop -->
+<div
+  id="sidebar-overlay"
+  onclick="closeSidebar()"
+  class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+></div>
+
+<!-- Drawer panel -->
+<aside
+  id="sidebar"
+  class="fixed top-0 left-0 h-full w-72 z-50 bg-[#080d1a] border-r border-slate-700/50 flex flex-col shadow-2xl"
+  aria-label="More books menu"
+>
+  <!-- Sidebar header -->
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+    <span class="text-neon-cyan font-bold tracking-widest uppercase text-sm">More Free Books</span>
+    <button onclick="closeSidebar()" class="text-slate-500 hover:text-slate-200 transition-colors" aria-label="Close menu">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Book list -->
+  <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-2">
+
+    <!-- ── Each book card links to the affiliate URL, masked with book title ── -->
+
+    <!-- Book 1 — already downloaded -->
+    <div class="flex items-start gap-3 p-3 rounded-xl border border-neon-cyan/20 bg-neon-cyan/5">
+      <div class="mt-0.5 w-8 h-8 rounded-lg bg-neon-cyan/20 flex-shrink-0 flex items-center justify-center">
+        <svg class="w-4 h-4 text-neon-cyan" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      </div>
+      <div>
+        <p class="text-slate-200 text-sm font-semibold leading-snug">7 Traits of Successful Financial Traders</p>
+        <span class="text-neon-cyan text-[10px] font-bold uppercase tracking-wider">Downloaded ✓</span>
+      </div>
+    </div>
+
+    <!-- Book 2 -->
+    <!-- AFFILIATE LINK masked as "How to Trade Synthetic Indices" -->
+    <a
+      href="https://deriv.com/synthetic-indices-guide"
+      onclick="goToAffiliate(event)"
+      class="group flex items-start gap-3 p-3 rounded-xl border border-slate-700/50 bg-slate-800/30 hover:border-neon-green/40 hover:bg-neon-green/5 transition-all duration-200 cursor-pointer"
+    >
+      <div class="mt-0.5 w-8 h-8 rounded-lg bg-slate-700/50 group-hover:bg-neon-green/20 flex-shrink-0 flex items-center justify-center transition-colors duration-200">
+        <svg class="w-4 h-4 text-slate-400 group-hover:text-neon-green transition-colors" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.967 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      </div>
+      <div>
+        <p class="text-slate-300 group-hover:text-slate-100 text-sm font-semibold leading-snug transition-colors">How to Trade Synthetic Indices</p>
+        <span class="text-neon-green text-[10px] font-bold uppercase tracking-wider">Free — Unlock Now →</span>
+      </div>
+    </a>
+
+    <!-- Book 3 -->
+    <!-- AFFILIATE LINK masked as "How to Trade the Forex Market" -->
+    <a
+      href="https://deriv.com/forex-guide"
+      onclick="goToAffiliate(event)"
+      class="group flex items-start gap-3 p-3 rounded-xl border border-slate-700/50 bg-slate-800/30 hover:border-neon-green/40 hover:bg-neon-green/5 transition-all duration-200 cursor-pointer"
+    >
+      <div class="mt-0.5 w-8 h-8 rounded-lg bg-slate-700/50 group-hover:bg-neon-green/20 flex-shrink-0 flex items-center justify-center transition-colors duration-200">
+        <svg class="w-4 h-4 text-slate-400 group-hover:text-neon-green transition-colors" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.967 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      </div>
+      <div>
+        <p class="text-slate-300 group-hover:text-slate-100 text-sm font-semibold leading-snug transition-colors">How to Trade the Forex Market</p>
+        <span class="text-neon-green text-[10px] font-bold uppercase tracking-wider">Free — Unlock Now →</span>
+      </div>
+    </a>
+
+    <!-- Book 4 -->
+    <!-- AFFILIATE LINK masked as "Beginner's Guide to CFD Trading" -->
+    <a
+      href="https://deriv.com/cfd-guide"
+      onclick="goToAffiliate(event)"
+      class="group flex items-start gap-3 p-3 rounded-xl border border-slate-700/50 bg-slate-800/30 hover:border-neon-green/40 hover:bg-neon-green/5 transition-all duration-200 cursor-pointer"
+    >
+      <div class="mt-0.5 w-8 h-8 rounded-lg bg-slate-700/50 group-hover:bg-neon-green/20 flex-shrink-0 flex items-center justify-center transition-colors duration-200">
+        <svg class="w-4 h-4 text-slate-400 group-hover:text-neon-green transition-colors" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.967 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      </div>
+      <div>
+        <p class="text-slate-300 group-hover:text-slate-100 text-sm font-semibold leading-snug transition-colors">Beginner's Guide to CFD Trading</p>
+        <span class="text-neon-green text-[10px] font-bold uppercase tracking-wider">Free — Unlock Now →</span>
+      </div>
+    </a>
+
+    <!-- Book 5 -->
+    <!-- AFFILIATE LINK masked as "Mastering Options Trading" -->
+    <a
+      href="https://deriv.com/options-guide"
+      onclick="goToAffiliate(event)"
+      class="group flex items-start gap-3 p-3 rounded-xl border border-slate-700/50 bg-slate-800/30 hover:border-neon-green/40 hover:bg-neon-green/5 transition-all duration-200 cursor-pointer"
+    >
+      <div class="mt-0.5 w-8 h-8 rounded-lg bg-slate-700/50 group-hover:bg-neon-green/20 flex-shrink-0 flex items-center justify-center transition-colors duration-200">
+        <svg class="w-4 h-4 text-slate-400 group-hover:text-neon-green transition-colors" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.967 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      </div>
+      <div>
+        <p class="text-slate-300 group-hover:text-slate-100 text-sm font-semibold leading-snug transition-colors">Mastering Options Trading</p>
+        <span class="text-neon-green text-[10px] font-bold uppercase tracking-wider">Free — Unlock Now →</span>
+      </div>
+    </a>
+
+  </nav>
+
+  <!-- Sidebar footer CTA -->
+  <div class="p-4 border-t border-slate-800">
+    <a
+      href="https://deriv.com"
+      onclick="goToAffiliate(event)"
+      class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-neon-green text-deep-navy font-black text-sm hover:bg-emerald-400 active:scale-95 transition-all duration-200"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      Unlock Your Trading Potential
+    </a>
+    <p class="text-center text-slate-700 text-[10px] mt-2">Free demo · No deposit required</p>
+  </div>
+</aside>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     FIXED TOP NAV BAR — hamburger menu (top-left) + brand name
+     ============================================================ -->
+<header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-deep-navy/80 backdrop-blur-md border-b border-slate-800/60">
+
+  <!-- Hamburger button (top-left) — opens "More Books" sidebar -->
+  <button
+    onclick="openSidebar()"
+    aria-label="Open books menu"
+    class="group flex flex-col gap-1.5 p-2 rounded-lg hover:bg-slate-800 transition-colors duration-200"
+  >
+    <span class="block w-5 h-0.5 bg-slate-400 group-hover:bg-neon-cyan transition-colors duration-200 rounded-full"></span>
+    <span class="block w-5 h-0.5 bg-slate-400 group-hover:bg-neon-cyan transition-colors duration-200 rounded-full"></span>
+    <span class="block w-3 h-0.5 bg-slate-400 group-hover:bg-neon-cyan transition-colors duration-200 rounded-full"></span>
+  </button>
+
+  <!-- Brand / logo -->
+  <span class="text-xs font-bold tracking-widest uppercase text-slate-500">
+    <span class="text-neon-cyan">Trade</span>Pro
+  </span>
+
+  <!-- Right — subtle CTA -->
+  <a
+    href="https://deriv.com"
+    onclick="goToAffiliate(event)"
+    class="text-xs font-semibold text-neon-green hover:text-emerald-400 transition-colors duration-200"
+  >
+    Start Trading →
+  </a>
+</header>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     "TRY TRADING TODAY" POPUP MODAL
+     Triggers automatically 5 s after page load (once per session).
+     All CTAs use AFFILIATE_URL via goToAffiliate().
+     ============================================================ -->
+<div
+  id="popup-overlay"
+  class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 animate-fade-in"
+  role="dialog" aria-modal="true" aria-labelledby="popup-title"
+>
+  <div id="popup-card" class="relative w-full max-w-md rounded-2xl bg-card-dark border border-neon-green/30 p-8 text-center animate-scale-in">
+
+    <!-- Close -->
+    <button onclick="closePopup()" class="absolute top-4 right-4 text-slate-500 hover:text-slate-200 transition-colors" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <!-- Icon -->
+    <div class="mx-auto mb-5 w-16 h-16 rounded-2xl bg-neon-green/10 border border-neon-green/30 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+      </svg>
+    </div>
+
+    <span class="inline-block mb-3 px-3 py-1 rounded-full bg-neon-green/10 border border-neon-green/30 text-neon-green text-[11px] font-bold tracking-widest uppercase">
+      Limited Time — Free Demo
+    </span>
+
+    <h2 id="popup-title" class="text-2xl sm:text-3xl font-extrabold mb-3 leading-tight">
+      Try Trading Today — <br />
+      <span class="bg-gradient-to-r from-neon-cyan to-neon-green bg-clip-text text-transparent">Absolutely Free</span>
+    </h2>
+
+    <p class="text-slate-400 text-sm leading-relaxed mb-6">
+      Open a <strong class="text-slate-200">free demo account on
+      <a href="https://deriv.com" onclick="goToAffiliate(event)" class="text-neon-cyan hover:underline">deriv.com</a></strong>
+      in under 2 minutes. Practice with $10,000 virtual funds and test every strategy from the ebook in live market conditions.
+    </p>
+
+    <!-- Popup primary CTA -->
+    <!-- AFFILIATE LINK masked as "Unlock Your Trading Potential" -->
+    <a
+      href="https://deriv.com"
+      onclick="goToAffiliate(event)"
+      class="group w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-neon-green text-deep-navy font-black text-base hover:bg-emerald-400 active:scale-95 transition-all duration-200 shadow-lg shadow-neon-green/30 hover:shadow-neon-green/60"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      Unlock Your Trading Potential
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+    </a>
+
+    <button onclick="closePopup()" class="mt-4 block w-full text-slate-600 hover:text-slate-400 text-xs transition-colors duration-200">
+      No thanks, I'll pass for now
+    </button>
+
+    <!-- Countdown timer -->
+    <div class="mt-5 flex items-center justify-center gap-3">
+      <p class="text-slate-500 text-xs">This offer expires in:</p>
+      <div class="flex items-center gap-1.5">
+        <div class="flex flex-col items-center">
+          <span id="cd-min" class="text-neon-green font-black text-lg leading-none tabular-nums">10</span>
+          <span class="text-slate-600 text-[9px] uppercase tracking-widest mt-0.5">min</span>
+        </div>
+        <span class="text-slate-600 font-bold text-base mb-2">:</span>
+        <div class="flex flex-col items-center">
+          <span id="cd-sec" class="text-neon-green font-black text-lg leading-none tabular-nums">00</span>
+          <span class="text-slate-600 text-[9px] uppercase tracking-widest mt-0.5">sec</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-3 text-slate-700 text-[11px]">No credit card · No deposit required · Cancel anytime</p>
+  </div>
+</div>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="hero-bg grid-overlay relative overflow-hidden min-h-screen flex items-center pt-14">
+
+  <div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute bottom-0 right-0 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+
+    <span class="inline-block mb-5 px-4 py-1.5 rounded-full border border-neon-cyan/30 text-neon-cyan text-xs font-semibold tracking-widest uppercase bg-neon-cyan/5">
+      Free Resource for Traders
+    </span>
+
+    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+      Master the Markets <br />
+      <span class="bg-gradient-to-r from-neon-cyan to-neon-green bg-clip-text text-transparent">
+        with Our Free Trading Ebook
+      </span>
+    </h1>
+
+    <p class="max-w-2xl mx-auto text-slate-400 text-lg sm:text-xl mb-12 leading-relaxed">
+      Proven strategies from a New York Times bestselling trader — real chart analysis,
+      real techniques, and the confidence to take your first — or next — trade on
+      <!-- AFFILIATE LINK masked as "deriv.com" -->
+      <a href="https://deriv.com" onclick="goToAffiliate(event)" class="text-neon-cyan hover:underline font-semibold">deriv.com</a>.
+    </p>
+
+    <!-- ── STEP 1 & 2: CTA Cards ── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+
+      <!-- ─────────────────────────────────────────────────────────
+           CTA CARD 1 — Download Ebook → routes through cover.html gate
+           cover.html triggers the PDF download + redirects to thankyou.html
+           ───────────────────────────────────────────────────────── -->
+      <a
+        href="./cover.html"
+        class="group flex flex-col items-center gap-3 p-7 rounded-2xl border border-neon-cyan/30 bg-card-dark hover:border-neon-cyan/70 hover:shadow-neon-cyan transition-all duration-300"
+      >
+        <div class="w-14 h-14 rounded-xl bg-neon-cyan/10 flex items-center justify-center group-hover:bg-neon-cyan/20 transition-colors duration-300">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-neon-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+        </div>
+        <span class="text-sm font-semibold text-slate-400 uppercase tracking-widest">Step 1</span>
+        <span class="text-xl font-bold text-slate-100 group-hover:text-neon-cyan transition-colors duration-300">
+          Download Free Trading Ebook
+        </span>
+        <span class="text-slate-500 text-sm text-center">
+          Saves directly to your device — no redirect
+        </span>
+        <span class="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-neon-cyan/50 text-neon-cyan text-sm font-semibold group-hover:bg-neon-cyan group-hover:text-deep-navy transition-all duration-300">
+          Get the PDF
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </span>
+      </a>
+
+      <!-- ─────────────────────────────────────────────────────────
+           CTA CARD 2 — "Start Trading Today" (AFFILIATE LINK)
+           Displayed as "Start Trading Today" — href masked via JS
+           ───────────────────────────────────────────────────────── -->
+      <a
+        href="https://deriv.com"
+        onclick="goToAffiliate(event)"
+        class="group relative flex flex-col items-center gap-3 p-7 rounded-2xl border border-neon-green/40 bg-card-dark hover:border-neon-green/80 hover:shadow-neon-green transition-all duration-300 overflow-hidden"
+      >
+        <div class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-neon-green/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+        <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-neon-green text-deep-navy text-[10px] font-black uppercase tracking-widest">
+          Recommended
+        </span>
+
+        <div class="w-14 h-14 rounded-xl bg-neon-green/10 flex items-center justify-center group-hover:bg-neon-green/20 transition-colors duration-300">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+
+        <span class="text-sm font-semibold text-slate-400 uppercase tracking-widest">Step 2</span>
+        <span class="text-xl font-bold text-slate-100 group-hover:text-neon-green transition-colors duration-300 text-center">
+          Start Trading Today
+        </span>
+        <span class="text-slate-500 text-sm text-center">
+          Free Demo Account — practice with virtual funds
+        </span>
+
+        <span class="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-neon-green text-deep-navy text-sm font-black group-hover:bg-emerald-400 transition-all duration-300 shadow-neon-green">
+          Open Free Demo
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </span>
+      </a>
+
+    </div>
+
+    <!-- Popup trigger button -->
+    <div class="mt-8">
+      <button
+        onclick="openPopup()"
+        class="group inline-flex items-center gap-2 px-6 py-3 rounded-full border border-neon-green/40 text-neon-green text-sm font-semibold hover:bg-neon-green/10 hover:border-neon-green/70 transition-all duration-200"
+      >
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-neon-green"></span>
+        </span>
+        Unlock Your Trading Potential — Try Today
+      </button>
+    </div>
+
+    <!-- Trust signals -->
+    <div class="mt-8 flex flex-wrap justify-center gap-6 text-slate-500 text-sm">
+      <span class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-neon-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15 3.293 9.879a1 1 0 111.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        No credit card needed
+      </span>
+      <span class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-neon-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15 3.293 9.879a1 1 0 111.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        Instant PDF download
+      </span>
+      <span class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-neon-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15 3.293 9.879a1 1 0 111.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        Trusted by 10,000+ traders
+      </span>
+    </div>
+
+  </div>
+</section>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     COMMUNITY BLOCK (STEP 3)
+     ============================================================ -->
+<section class="relative py-20 px-4 sm:px-6 lg:px-8 bg-deep-navy">
+
+  <div class="max-w-6xl mx-auto mb-16">
+    <div class="h-px bg-gradient-to-r from-transparent via-neon-cyan/30 to-transparent"></div>
+  </div>
+
+  <div class="max-w-3xl mx-auto text-center">
+
+    <span class="inline-block mb-4 px-4 py-1 rounded-full border border-emerald-500/30 text-neon-green text-xs font-semibold tracking-widest uppercase bg-neon-green/5">
+      Step 3
+    </span>
+
+    <div class="mx-auto mb-6 w-16 h-16 rounded-2xl bg-[#25D366]/10 border border-[#25D366]/30 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+    </div>
+
+    <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Join Our Trading Community</h2>
+
+    <p class="text-slate-400 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
+      Don't trade alone. Connect with us to get <strong class="text-slate-200">daily chart breakdowns</strong>,
+      ask questions about the ebook strategies, and network with fellow traders who are on the same journey.
+    </p>
+
+    <!-- ─────────────────────────────────────────────────────────
+         WHATSAPP GROUP LINK (unchanged — this stays as WhatsApp)
+         COMMUNITY LINK: https://chat.whatsapp.com/IeIDbaQrBtx9Uf6K8utda1?s=cl&p=a&ilr=1
+         ───────────────────────────────────────────────────────── -->
+    <a
+      href="https://chat.whatsapp.com/IeIDbaQrBtx9Uf6K8utda1?s=cl&p=a&ilr=1"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="group inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-[#25D366] text-white font-bold text-lg hover:bg-[#1ebe5d] active:scale-95 transition-all duration-200 shadow-lg shadow-[#25D366]/25 hover:shadow-[#25D366]/50"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Join the Trading Community Today
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+    </a>
+
+    <p class="mt-4 text-slate-600 text-sm">Free to join · Active community · Daily insights</p>
+
+  </div>
+
+  <div class="max-w-6xl mx-auto mt-16">
+    <div class="h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent"></div>
+  </div>
+
+</section>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     COMPLIANCE FOOTER
+     ============================================================ -->
+<footer class="bg-[#060b16] border-t border-slate-800/60 py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto text-center">
+
+    <p class="text-slate-400 font-semibold text-sm tracking-widest uppercase mb-4">TradePro Affiliate</p>
+
+    <p class="text-slate-600 text-xs leading-relaxed max-w-3xl mx-auto mb-6">
+      <strong class="text-slate-500">Risk Warning:</strong>
+      Trading involves significant risk and may result in the loss of your invested capital.
+      Past performance is not indicative of future results. Please ensure you fully understand
+      the risks involved and seek independent advice if necessary before trading.
+      This site contains affiliate links; we may receive a commission if you sign up through our links.
+      This does not affect our editorial independence or the price you pay.
+    </p>
+
+    <div class="h-px bg-slate-800/60 mb-6"></div>
+
+    <p class="text-slate-700 text-xs">&copy; 2025 TradePro Affiliate. All rights reserved.</p>
+
+  </div>
+</footer>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     FLOATING WHATSAPP WIDGET (fixed bottom-right)
+     COMMUNITY LINK: https://chat.whatsapp.com/IeIDbaQrBtx9Uf6K8utda1?s=cl&p=a&ilr=1
+     ============================================================ -->
+<div class="fixed bottom-6 right-6 z-50 flex items-center justify-center">
+  <span class="whatsapp-ping absolute inline-flex h-14 w-14 rounded-full bg-[#25D366] opacity-50"></span>
+  <a
+    href="https://chat.whatsapp.com/IeIDbaQrBtx9Uf6K8utda1?s=cl&p=a&ilr=1"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Join Trading Community on WhatsApp"
+    title="Join Trading Community on WhatsApp"
+    class="animate-float relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] shadow-xl shadow-[#25D366]/40 hover:bg-[#1ebe5d] hover:shadow-[#25D366]/70 active:scale-90 transition-all duration-200"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+</div>
+<!-- ============================================================ -->
+
+
+<!-- ============================================================
+     ALL JAVASCRIPT — popup, sidebar, countdown
+     ============================================================ -->
+<script>
+  /* ── SIDEBAR ───────────────────────────────────────────────── */
+  const sidebar        = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    sidebarOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── POPUP ─────────────────────────────────────────────────── */
+  const overlay = document.getElementById('popup-overlay');
+
+  function openPopup() {
+    overlay.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    startCountdown();
+  }
+  function closePopup() {
+    overlay.classList.add('hidden');
+    document.body.style.overflow = '';
+    sessionStorage.setItem('popupSeen', '1');
+    clearInterval(countdownInterval);
+  }
+
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closePopup(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePopup(); });
+
+  if (!sessionStorage.getItem('popupSeen')) {
+    setTimeout(openPopup, 5000);
+  }
+
+  /* ── COUNTDOWN TIMER ───────────────────────────────────────── */
+  let countdownInterval = null;
+
+  function startCountdown() {
+    clearInterval(countdownInterval);
+    let totalSeconds = 10 * 60;
+    const minEl = document.getElementById('cd-min');
+    const secEl = document.getElementById('cd-sec');
+
+    function tick() {
+      if (totalSeconds <= 0) {
+        clearInterval(countdownInterval);
+        minEl.textContent = '00'; secEl.textContent = '00';
+        minEl.classList.replace('text-neon-green', 'text-red-500');
+        secEl.classList.replace('text-neon-green', 'text-red-500');
+        return;
+      }
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      minEl.textContent = String(m).padStart(2, '0');
+      secEl.textContent = String(s).padStart(2, '0');
+      if (totalSeconds <= 60) {
+        minEl.classList.replace('text-neon-green', 'text-red-400');
+        secEl.classList.replace('text-neon-green', 'text-red-400');
+      } else {
+        minEl.classList.replace('text-red-400', 'text-neon-green');
+        secEl.classList.replace('text-red-400', 'text-neon-green');
+      }
+      totalSeconds--;
+    }
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+  }
+</script>
+<!-- ============================================================ -->
+
+</body>
+</html>
